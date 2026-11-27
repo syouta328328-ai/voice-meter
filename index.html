@@ -321,7 +321,9 @@ async function start() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) {
-    $('err').textContent = 'マイクが使えません：' + (e && e.name ? e.name : e) + '。ブラウザのマイク許可を確認してください（https のページで開く必要があります）。';
+    $('err').textContent = (e && e.name === 'NotAllowedError')
+      ? 'マイクが許可されていません。①アプリ内のブラウザで開いているときは、メニューから「ブラウザで開く」を選ぶ ②アドレスバー左の鍵マークなど →「サイトの設定」→ マイクを「許可」③スマホの設定 → アプリ → 使っているブラウザ → 権限 → マイクを「許可」。Chromeで開くのが一番確実です。'
+      : 'マイクが使えません：' + (e && e.name ? e.name : e) + '。ほかのアプリ（録音アプリなど）がマイクを使っていたら閉じてから、もう一度押してください。';
     return;
   }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
